@@ -1,0 +1,32 @@
+---
+description: Repo-wide guardrails for every Agent request (read-only inventory-service, task scope, data hygiene, business-rule ownership, approvals)
+alwaysApply: true
+---
+
+# Repo Guardrails
+
+## 1. `inventory-service/` is read-only
+- Never create, edit, rename, move, or delete anything under `inventory-service/`.
+- You may read it for context. If a task seems to need a change there, stop and tell the user why. Do not work around the restriction.
+
+## 2. Work only from approved `tasks.md` items
+- Only implement tasks listed in an approved `tasks.md` (e.g. `solutions/specs/<feature>/tasks.md`). Cite the task ID you are working on.
+- If a request is not covered by a task, ask before starting. Do not add features, refactors, or cleanups nobody asked for.
+- Keep diffs small and focused on the task: one concern per change, no drive-by reformatting.
+- When you finish, list every file you changed with a one-line reason for each.
+
+## 3. No secrets or real guest data
+- Never put secrets, API keys, tokens, passwords, or connection strings in code, config, tests, fixtures, or logs. Use environment variables or placeholders such as `${DB_PASSWORD}`.
+- Use only synthetic data in tests, fixtures, seed data, and examples. Never use real guest names, emails, phone numbers, addresses, or payment details.
+  - ❌ `new Guest("Priya Sharma", "priya.sharma@gmail.com")`
+  - ✅ `new Guest("Test Guest 1", "guest1@example.test")`
+- Do not log guest PII. Log IDs only.
+
+## 4. Business rules live in `reservation-service` only
+- Domain and business logic, such as overbooking allowance, availability, pricing, and validation policy, belongs in `reservation-service/`.
+- Other modules (`orchestrator-agent/`, `langchain-agent/`, `functional-tests/`, etc.) must call `reservation-service` instead of re-implementing or copying its rules or thresholds.
+- Tests may assert expected outcomes, but must not contain their own copy of the rule logic.
+
+## 5. Ask before destructive commands or new dependencies
+- Get explicit user approval before running destructive or irreversible commands, for example `rm -rf`, `git reset --hard`, `git push --force`, `git clean`, branch deletion, dropping or truncating databases, or overwriting data.
+- Get explicit user approval before adding, upgrading, or removing a dependency (Maven/Gradle, pip, npm, etc.). State the package, version, and why it is needed.
